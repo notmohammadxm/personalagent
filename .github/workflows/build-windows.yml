@@ -60,4 +60,5 @@ jobs:
           prerelease: true
           make_latest: false
           files: dist/installer/PersonalAgent-Setup.exe
+          overwrite_files: true
           fail_on_unmatched_files: true
