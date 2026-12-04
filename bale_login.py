@@ -24,7 +24,7 @@ def main():
         if not client.is_logged_in:
             await client.login(
                 phone,
-            code=lambda: input("Bale verification code: ").strip(),
+                code=lambda: input("Bale verification code: ").strip(),
                 password=lambda: getpass.getpass("Bale two-step password (if enabled): "),
             )
 

@@ -51,7 +51,7 @@ API keys and the GitHub token are stored through the operating system keyring (W
 2. Select Hybrid, Cloud or Local AI. Add an OpenAI-compatible API key and model, or install Ollama and configure its URL/model.
 3. Add YouTube channel URLs, handles or channel IDs, one per line.
 4. Add public Telegram channel usernames or t.me/s channel links, one per line.
-5. For Bale, add private chat or group IDs and click **Open Bale login**. Complete the login in the console window.
+5. For Bale, click **Open Bale login** and complete the login in the console window. By default the app checks all available private/group dialogs; optionally enter chat IDs to restrict that scan.
 6. Enter your GitHub username. An optional read-only personal access token enables authenticated read access.
 7. Paste your long school context/timetable into **School Context** and save.
 8. Return to Overview. The initial synchronization begins automatically.

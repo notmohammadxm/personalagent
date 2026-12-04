@@ -172,9 +172,6 @@ class Integrations:
         raise RuntimeError("Bale login helper was not found. Run the developer login command from the project folder.")
 
     def sync_bale(self) -> str:
-        chats = [x.strip() for x in self.db.get_setting("bale_chat_ids", "").splitlines() if x.strip()]
-        if not chats:
-            return "No Bale private chat or group IDs configured."
         try:
             from balelink import BaleClient
         except Exception as exc:
@@ -221,7 +218,7 @@ class Integrations:
             return output
 
         try:
-            # This adapter only calls iter_history. It never calls send, edit, delete, forward or reaction methods.
+            # This adapter only calls dialogs and history. It never calls any message-writing method.
             messages = asyncio.run(read_histories())
             if not messages:
                 return "Bale scan completed; no new readable messages were found."
