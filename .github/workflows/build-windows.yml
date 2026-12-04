@@ -1,0 +1,63 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+      - name: Compile and test
+        run: |
+          python -m compileall -q app.py bale_login.py personal_agent
+          python -m pytest -q
+      - name: Build desktop application
+        run: pyinstaller PersonalAgent.spec --clean --noconfirm
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Create installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc "installer\PersonalAgent.iss"
+          if (!(Test-Path "dist\installer\PersonalAgent-Setup.exe")) { throw "Installer was not created." }
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersonalAgent-Windows-Installer
+          path: dist/installer/PersonalAgent-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish latest installer release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          target_commitish: main
+          name: Personal Agent — Latest Windows Build
+          body: |
+            Automated Windows installer built from the latest main branch.
+            Download PersonalAgent-Setup.exe and run it on Windows 10/11.
+          prerelease: true
+          make_latest: false
+          files: dist/installer/PersonalAgent-Setup.exe
+          fail_on_unmatched_files: true
